@@ -8,6 +8,8 @@ const TAGS = [
   'SpyECho lmongole',
   'Kaybe lmongol',
   'Ulki lmongol',
+  'Brand lmongol',
+  'Nesky lmongol',
 ];
 
 const TAG = TAGS[Math.floor(Math.random() * TAGS.length)];

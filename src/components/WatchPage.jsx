@@ -3,7 +3,7 @@ import { buildEmbedUrl, SOURCES, SUB_LANGS, supportsSubtitles, LS, isTV } from '
 import { LuArrowLeft, LuMonitorPlay, LuCaptions, LuStar, LuPlus, LuCheck } from 'react-icons/lu';
 
 export default function WatchPage({ item, season: initSeason = 1, episode: initEpisode = 1, onBack, onDetail, onFav, isFav, onProgress }) {
-  const [source, setSource]   = useState(() => LS.get('nf_source', 'vidsrcto'));
+  const [source, setSource]   = useState(() => LS.get('nf_source', 'vidking'));
   const [subLang, setSubLang] = useState(() => LS.get('nf_sub_lang', 'en'));
   const [season, setSeason]   = useState(initSeason);
   const [episode, setEpisode] = useState(initEpisode);

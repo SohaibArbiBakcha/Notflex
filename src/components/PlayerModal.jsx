@@ -7,7 +7,7 @@ export default function PlayerModal({ item, onClose, onFav, isFav, onProgress })
   const [loaded, setLoaded]   = useState(false);
   const [season, setSeason]   = useState(1);
   const [episode, setEpisode] = useState(1);
-  const [source, setSource]   = useState(() => LS.get('nf_source', 'vidsrcto'));
+  const [source, setSource]   = useState(() => LS.get('nf_source', 'vidking'));
   const [subLang, setSubLang] = useState(() => LS.get('nf_sub_lang', 'en'));
   const [iframeSrc, setIframeSrc] = useState('');
   const [subTooltip, setSubTooltip] = useState(false);

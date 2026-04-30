@@ -13,10 +13,10 @@ export function isTV(item) {
 // ── Sources ───────────────────────────────────────────────────────────────────
 // builtinSubs: player has its own subtitle selector inside — no param needed from us
 export const SOURCES = [
+  { id: 'vidking',    label: 'Vidking',      builtinSubs: true  },
   { id: 'vidsrcto',   label: 'VidSrc.to',   builtinSubs: true  },
   { id: 'autoembed',  label: 'AutoEmbed',    builtinSubs: true  },
   { id: 'multiembed', label: 'MultiEmbed',   builtinSubs: true  },
-  { id: 'vidking',    label: 'Vidking',      builtinSubs: true  },
   { id: 'vidsrc',     label: 'VidSrc.me',   builtinSubs: false },
   { id: 'embedsu',    label: 'EmbedSu',      builtinSubs: false },
   { id: '2embed',     label: '2Embed',       builtinSubs: false },
