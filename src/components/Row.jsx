@@ -14,7 +14,7 @@ export default function Row({ title, items, loading, onPlay, onFav, favs, progre
   const [canScrollRight, setCanScrollRight] = useState(true);
 
   // Drag-to-scroll state
-  const drag = useRef({ active: false, startX: 0, scrollLeft: 0 });
+  const drag = useRef({ active: false, startX: 0, scrollLeft: 0, moved: false });
 
   function updateArrows() {
     const el = rowRef.current;
@@ -32,19 +32,29 @@ export default function Row({ title, items, loading, onPlay, onFav, favs, progre
   // Pointer drag handlers
   function onPointerDown(e) {
     if (e.button !== 0) return;
-    drag.current = { active: true, startX: e.pageX - rowRef.current.offsetLeft, scrollLeft: rowRef.current.scrollLeft };
-    rowRef.current.setPointerCapture(e.pointerId);
+    drag.current = { active: true, startX: e.pageX, scrollLeft: rowRef.current.scrollLeft, moved: false };
     rowRef.current.style.cursor = 'grabbing';
   }
   function onPointerMove(e) {
     if (!drag.current.active) return;
-    const x = e.pageX - rowRef.current.offsetLeft;
-    rowRef.current.scrollLeft = drag.current.scrollLeft - (x - drag.current.startX);
+    const delta = e.pageX - drag.current.startX;
+    if (Math.abs(delta) > 4) {
+      drag.current.moved = true;
+      rowRef.current.scrollLeft = drag.current.scrollLeft - delta;
+    }
   }
   function onPointerUp() {
     drag.current.active = false;
     if (rowRef.current) rowRef.current.style.cursor = 'grab';
     updateArrows();
+  }
+
+  function onClickCapture(e) {
+    // Suppress click if the pointer was dragged
+    if (drag.current.moved) {
+      e.stopPropagation();
+      drag.current.moved = false;
+    }
   }
 
   const arrowCls = 'absolute top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-black/70 border border-white/10 flex items-center justify-center text-white hover:bg-primary hover:border-primary transition-all backdrop-blur-sm';
@@ -73,6 +83,7 @@ export default function Row({ title, items, loading, onPlay, onFav, favs, progre
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerLeave={onPointerUp}
+          onClickCapture={onClickCapture}
         >
           {loading
             ? [...Array(8)].map((_, i) => <SkeletonCard key={i} />)
