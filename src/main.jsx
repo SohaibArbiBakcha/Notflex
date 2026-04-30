@@ -28,16 +28,6 @@ import './index.css'
     e.stopPropagation();
   }, true);
 
-  // DevTools size-change detection (open in undocked window changes outerWidth/innerWidth delta)
-  const THRESHOLD = 160;
-  setInterval(() => {
-    if (
-      window.outerWidth - window.innerWidth > THRESHOLD ||
-      window.outerHeight - window.innerHeight > THRESHOLD
-    ) {
-      window.location.replace('about:blank');
-    }
-  }, 1000);
 })();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
