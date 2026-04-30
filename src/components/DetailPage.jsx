@@ -66,7 +66,7 @@ export default function DetailPage({ item, onWatch, onFav, isFav, onBack }) {
   return (
     <div className="min-h-screen bg-bg text-white">
       {/* ── Hero ──────────────────────────────────────────────────────────── */}
-      <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
+      <div className="relative w-full" style={{ paddingBottom: '40%' }}>
         {trailer ? (
           <iframe
             key={trailer}
@@ -77,7 +77,7 @@ export default function DetailPage({ item, onWatch, onFav, isFav, onBack }) {
           />
         ) : bg ? (
           <div
-            className="absolute inset-0 bg-cover bg-center brightness-50"
+            className="absolute inset-0 bg-cover bg-center"
             style={{ backgroundImage: `url(${bg})` }}
           />
         ) : (
@@ -85,8 +85,8 @@ export default function DetailPage({ item, onWatch, onFav, isFav, onBack }) {
             <LuFilm size={64} strokeWidth={0.8} className="text-white/10" />
           </div>
         )}
-        {/* Gradient overlay at bottom */}
-        <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/30 to-transparent" />
+        {/* Gradient overlay — fades to black on all sides */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/20" />
 
         {/* Back button */}
         <button
