@@ -1,5 +1,5 @@
 import { IMG, isTV } from '../utils/api';
-import { LuPlay, LuPlus, LuCheck, LuTv, LuFilm, LuStar } from 'react-icons/lu';
+import { LuPlay, LuInfo, LuTv, LuFilm, LuStar } from 'react-icons/lu';
 
 export default function Hero({ item, onPlay, onFav, isFav }) {
   if (!item)
@@ -64,11 +64,9 @@ export default function Hero({ item, onPlay, onFav, isFav }) {
             <LuPlay size={18} strokeWidth={1.5} fill="currentColor" />
             <span>Play</span>
           </button>
-          <button className="btn-info" onClick={() => onFav(item)}>
-            {isFav
-              ? <><LuCheck size={18} strokeWidth={1.5} /><span>In My List</span></>
-              : <><LuPlus size={18} strokeWidth={1.5} /><span>More Info</span></>
-            }
+          <button className="btn-info" onClick={() => onPlay(item)}>
+            <LuInfo size={18} strokeWidth={1.5} />
+            <span>More Info</span>
           </button>
         </div>
       </div>

@@ -11,7 +11,8 @@ import Hero            from './components/Hero';
 import Row             from './components/Row';
 import ContinueWatching from './components/ContinueWatching';
 import SearchOverlay   from './components/SearchOverlay';
-import PlayerModal     from './components/PlayerModal';
+import DetailPage      from './components/DetailPage';
+import WatchPage       from './components/WatchPage';
 import Toast           from './components/Toast';
 import Card            from './components/Card';
 import LoadingScreen   from './components/LoadingScreen';
@@ -20,7 +21,8 @@ export default function App() {
   const [booting, setBooting]     = useState(true);
   const [page, setPage]           = useState('home');
   const [searchOpen, setSearchOpen] = useState(false);
-  const [playing, setPlaying]     = useState(null);
+  // view: null | { type: 'detail', item } | { type: 'watch', item, season, episode }
+  const [view, setView]           = useState(null);
 
   // Main content
   const [hero, setHero]                 = useState(null);
@@ -172,7 +174,7 @@ export default function App() {
 
   // ── Global Escape ───────────────────────────────────────────────────────
   useEffect(() => {
-    const h = (e) => { if (e.key === 'Escape') { setSearchOpen(false); setPlaying(null); } };
+    const h = (e) => { if (e.key === 'Escape') { setSearchOpen(false); } };
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
   }, []);
@@ -198,8 +200,12 @@ export default function App() {
   const isFav = (item) => item && favs.some((f) => f.id === item.id);
   const handleBootDone = useCallback(() => setBooting(false), []);
 
-  const rowProps      = { loading, onPlay: setPlaying, onFav: handleFav, favs, progress };
-  const animeRowProps = { loading: animeLoading, onPlay: setPlaying, onFav: handleFav, favs, progress, isAnime: true };
+  function openDetail(item) { setView({ type: 'detail', item }); }
+  function openWatch(item, season, episode) { setView({ type: 'watch', item, season: season || 1, episode: episode || 1 }); }
+  function closeView() { setView(null); }
+
+  const rowProps      = { loading, onPlay: openDetail, onFav: handleFav, favs, progress };
+  const animeRowProps = { loading: animeLoading, onPlay: openDetail, onFav: handleFav, favs, progress, isAnime: true };
 
   // Helper — icon row title
   const T = (Icon, text) => (
@@ -207,6 +213,40 @@ export default function App() {
       <Icon size={20} strokeWidth={1.5} /> {text}
     </span>
   );
+
+  // ── Full-page views (Detail / Watch) override the normal layout ─────────
+  if (view?.type === 'detail') {
+    return (
+      <div className="min-h-screen bg-bg text-white font-sans pb-16 md:pb-0">
+        <DetailPage
+          item={view.item}
+          onWatch={(item, s, e) => openWatch(item, s, e)}
+          onFav={handleFav}
+          isFav={isFav(view.item)}
+          onBack={closeView}
+        />
+        <Toast msg={msg} show={show} />
+      </div>
+    );
+  }
+
+  if (view?.type === 'watch') {
+    return (
+      <div className="min-h-screen bg-bg-deep text-white font-sans">
+        <WatchPage
+          item={view.item}
+          season={view.season}
+          episode={view.episode}
+          onBack={() => openDetail(view.item)}
+          onDetail={() => openDetail(view.item)}
+          onFav={handleFav}
+          isFav={isFav(view.item)}
+          onProgress={handleProgress}
+        />
+        <Toast msg={msg} show={show} />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-bg text-white font-sans pb-16 md:pb-0">
@@ -217,7 +257,7 @@ export default function App() {
       <SearchOverlay
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
-        onPlay={setPlaying}
+        onPlay={openDetail}
         onFav={handleFav}
         favs={favs}
       />
@@ -225,8 +265,8 @@ export default function App() {
       {/* ── HOME ─────────────────────────────────────────────────────────── */}
       {page === 'home' && (
         <div className="pt-0">
-          <Hero item={hero} onPlay={setPlaying} onFav={handleFav} isFav={isFav(hero)} />
-          <ContinueWatching items={progressItems} progress={progress} onPlay={setPlaying} />
+          <Hero item={hero} onPlay={openDetail} onFav={handleFav} isFav={isFav(hero)} />
+          <ContinueWatching items={progressItems} progress={progress} onPlay={openDetail} />
           <Row title={T(LuTrendingUp, 'Trending This Week')} items={trendingAll}    {...rowProps} />
           <Row title={T(LuFilm,       'Popular Movies')}     items={popularMovies}  {...rowProps} />
           <Row title={T(LuTv,         'Popular TV Shows')}   items={popularTV}      {...rowProps} />
@@ -300,7 +340,7 @@ export default function App() {
                 <Card
                   key={item.id}
                   item={item}
-                  onPlay={setPlaying}
+                  onPlay={openDetail}
                   onFav={handleFav}
                   isFav
                   progress={progress[item.id] || 0}
@@ -310,14 +350,6 @@ export default function App() {
           )}
         </div>
       )}
-
-      <PlayerModal
-        item={playing}
-        onClose={() => setPlaying(null)}
-        onFav={handleFav}
-        isFav={isFav(playing)}
-        onProgress={handleProgress}
-      />
 
       <Toast msg={msg} show={show} />
     </div>
